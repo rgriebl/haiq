@@ -137,8 +137,9 @@ void Calendar::load()
 
     QNetworkRequest request(m_url);
 
+    // send the ETag back verbatim: SOGo only matches its own unquoted form
     if (!m_lastETag.isEmpty())
-        request.setHeader(QNetworkRequest::IfNoneMatchHeader, m_lastETag);
+        request.setRawHeader("If-None-Match", m_lastETag);
     qDebug() << "Fetching calendar from" << m_url;
     auto *reply = m_nam->get(request);
 
@@ -271,8 +272,12 @@ QVector<Calendar::Entry> Calendar::parseNetworkReply(const QByteArray &data)
 
 void Calendar::handleNetworkReply(QNetworkReply *reply)
 {
+    reply->deleteLater();
+
     bool stillLoading = false;
-    QString etag = reply->header(QNetworkRequest::ETagHeader).toString();
+    // not header(ETagHeader): SOGo sends unquoted ETags, which Qt's RFC 9110
+    // parser rejects
+    const QByteArray etag = reply->rawHeader("ETag").trimmed();
     bool etagValid = !etag.isEmpty();
 
     if (reply->error() != QNetworkReply::NoError) {
@@ -288,7 +293,6 @@ void Calendar::handleNetworkReply(QNetworkReply *reply)
 
         auto future = QtConcurrent::run(&Calendar::parseNetworkReply, this, reply->readAll());
         m_parserWatcher.setFuture(future);
-        reply->deleteLater();
 
         beginResetModel();
         m_entries.clear();

@@ -62,7 +62,7 @@ private:
     QNetworkAccessManager *m_nam;
     bool m_isLoading = false;
     bool m_disabled = false;
-    QString m_lastETag;
+    QByteArray m_lastETag;
 
     QFutureWatcher<QVector<Entry>> m_parserWatcher;
 
