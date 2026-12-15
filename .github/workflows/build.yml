@@ -1,9 +1,9 @@
-name: QMake Build Matrix
+name: CMake Build Matrix
 
 env:
   BUILD_NUMBER: ${{ github.run_number }}
   HAIQ_BASE_QT6_DEB_PACKAGES: >-
-      build-essential qmake6
+      build-essential cmake ninja-build
       libglvnd-dev libtbb-dev
       qt6-tools-dev qt6-tools-dev-tools
       qt6-l10n-tools qt6-documentation-tools
@@ -11,7 +11,7 @@ env:
       qt6-qpa-plugins
       qt6-declarative-dev qt6-declarative-private-dev
       qt6-shadertools-dev
-      qt6-gtk-platformtheme libqt6svg6
+      qt6-gtk-platformtheme qt6-svg-dev qt6-websockets-dev
       qml6-module-qt5compat-graphicaleffects
 
   HAIQ_BASE_QT6_INSTALLER_MODULES: >-
@@ -36,40 +36,38 @@ jobs:
         config:
         - name: "Windows 64bit"
           artifact: "Windows-x64"
-          runs-on: windows-2019
+          runs-on: windows-latest
           os: windows
           qt_host: 'windows'
-          qt_version: '6.7.1'
-          qt_arch: 'win64_msvc2019_64'
-          qt_dir: "msvc2019_64"
-          environment_script: "C:/Program Files (x86)/Microsoft Visual Studio/2019/Enterprise/VC/Auxiliary/Build/vcvars64.bat"
+          qt_version: '6.12.1'
+          qt_arch: 'win64_msvc2022_64'
+          qt_dir: "msvc2022_64"
 
         - name: "RaspiOS Bullseye 64bit"
           artifact: "RaspiOS-Bullseye-64"
           runs-on: [self-hosted, linux, ARM64, RPI]
           os: linux
           qt_packages: 'qt6-webengine-dev qt6-multimedia-dev qml6-module-qtqml-workerscript qml6-module-qtwebengine qml6-module-qtmultimedia'
-          qmake_extra_config: "CONFIG+=haiq_use_webengine CONFIG+=haiq_use_multimedia"
 
         - name: "macOS 64bit"
           artifact: "macOS"
-          runs-on: macos-13
+          runs-on: macos-15
           os: macos
           qt_host: 'mac'
-          qt_version: '6.7.1'
+          qt_version: '6.12.1'
           qt_arch: 'clang_64'
           qt_dir: 'macos'
 
         - name: "Android ARM"
           artifact: "Android-ARM"
-          runs-on: ubuntu-22.04
+          runs-on: ubuntu-24.04
           os: android
-          android_abi: 'armv7'
-          android_ndk: '26.3.11579264'
+          android_ndk: '27.3.13750724'
           qt_host: 'linux'
-          qt_host_arch: 'gcc_64'
+          qt_host_arch: 'linux_gcc_64'
+          qt_target_host: 'all_os'
           qt_target: 'android'
-          qt_version: '6.7.1'
+          qt_version: '6.12.1'
           qt_arch: 'android_armv7'
 
   # BUILD
@@ -80,11 +78,17 @@ jobs:
     # Get Qt
     #################################################
 
+    - uses: actions/setup-python@v7
+      if: (matrix.config.os != 'linux') || matrix.config.appimage
+      with:
+        python-version: '3.x'
+
     - name: Install Qt via aqtinstall
       if: (matrix.config.os != 'linux') || matrix.config.appimage
       shell: sh
       run: |
-        python3 -m pip install aqtinstall
+        # aqtinstall 3.3.0 cannot find Qt >= 6.11 on Windows: fixed on master, but not released yet
+        python3 -m pip install git+https://github.com/miurahr/aqtinstall@4c759852b1108cc801d8e24979136b895b5155d4
         if [ "${{ matrix.config.qt_host_arch }}" != "" ]; then
           python3 -m aqt install-qt -O "${{ runner.workspace }}/Qt/" \
                          ${{ matrix.config.qt_host }} desktop \
@@ -93,7 +97,7 @@ jobs:
         fi
         for arch in ${{ matrix.config.qt_arch }} ${{ matrix.config.qt_extra_archs }}; do
           python3 -m aqt install-qt -O "${{ runner.workspace }}/Qt/" \
-                         ${{ matrix.config.qt_host }} ${{ matrix.config.qt_target || 'desktop' }} \
+                         ${{ matrix.config.qt_target_host || matrix.config.qt_host }} ${{ matrix.config.qt_target || 'desktop' }} \
                          ${{ matrix.config.qt_version }} $arch \
                          -m $HAIQ_BASE_QT6_INSTALLER_MODULES ${{ matrix.config.qt_modules }}
         done
@@ -102,14 +106,6 @@ jobs:
         else
           echo "Qt6_DIR=${{ runner.workspace }}/Qt/${{ matrix.config.qt_version }}/${{ matrix.config.qt_dir || matrix.config.qt_arch }}" >> $GITHUB_ENV
         fi
-
-    - name: Fix broken Windows / ARM64 setup
-      if: (matrix.config.qt_arch == 'win64_msvc2019_arm64')
-      run: |
-        sed -i "s,/Users/qt/work/install/,`echo -E ${Qt6_DIR} | tr '\\' '/'`/../msvc2019_64/," "${Qt6_DIR}/bin/qtpaths.bat"
-        sed -i "s,/Users/qt/work/install/,`echo -E ${Qt6_DIR} | tr '\\' '/'`/../msvc2019_64/," "${Qt6_DIR}/bin/qmake.bat"
-        ${Qt6_DIR}/bin/qmake.bat -query
-      shell: sh
 
     - name: Install Qt from Linux Distro (container)
       if: (matrix.config.os == 'linux') && matrix.config.debian_container
@@ -133,7 +129,7 @@ jobs:
     # Checkout
     #################################################
 
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
@@ -143,18 +139,21 @@ jobs:
     - name: Build for Windows
       if: (matrix.config.os == 'windows')
       run: |
-        call "${{ matrix.config.environment_script }}"
-        call %Qt6_DIR%\bin\qmake CONFIG+=release ${{ matrix.config.qmake_extra_config }}
-        nmake
-        nmake installer
+        for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VSINSTALLDIR=%%i"
+        call "%VSINSTALLDIR%\VC\Auxiliary\Build\vcvars64.bat"
+        where iscc.exe >NUL 2>&1 || choco install -y --no-progress innosetup
+        set "PATH=%PATH%;%ProgramFiles(x86)%\Inno Setup 6"
+        call "%Qt6_DIR%\bin\qt-cmake.bat" -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release || exit /b 1
+        cmake --build build || exit /b 1
+        cmake --build build --target installer || exit /b 1
       shell: cmd
 
     - name: Upload Windows Installer
       if: (matrix.config.os == 'windows')
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ matrix.config.artifact }}
-        path: "*.exe"
+        path: "build/*.exe"
 
     # Build for Linux
     #################################################
@@ -162,23 +161,25 @@ jobs:
     - name: Build for Linux (native)
       if: (matrix.config.os == 'linux') && !matrix.config.debian_container && !matrix.config.appimage
       run: |
-        qmake6 CONFIG+=release ${{ matrix.config.qmake_extra_config }}
-        make package
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        cmake --build build
+        cd build && cpack --config BundleConfig.cmake
       shell: bash
 
     - name: Build for Linux (container)
       if: (matrix.config.os == 'linux') && matrix.config.debian_container && !matrix.config.appimage
       run: |
-        sudo docker exec -w /build "debian-build" qmake6 CONFIG+=release ${{ matrix.config.qmake_extra_config }}
-        sudo docker exec -w /build "debian-build" make package
+        sudo docker exec -w /build -e BUILD_NUMBER "debian-build" cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        sudo docker exec -w /build "debian-build" cmake --build build
+        sudo docker exec -w /build/build "debian-build" cpack --config BundleConfig.cmake
       shell: bash
 
     - name: Upload Linux DEB
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v7
       if: (matrix.config.os == 'linux') && !matrix.config.appimage
       with:
         name: ${{ matrix.config.artifact }}
-        path: "*.deb"
+        path: "build/*.deb"
 
     # Build for Android
     #################################################
@@ -187,36 +188,26 @@ jobs:
       if: (matrix.config.os == 'android')
       run: |
         echo "ANDROID_NDK_ROOT=${ANDROID_SDK_ROOT}/ndk/${{ matrix.config.android_ndk }}" >> $GITHUB_ENV
-        echo "ANDROID_BUILD_TOOLS_REVISION=33.0.1" >> $GITHUB_ENV
-
-    - name: Checkout Android openssl
-      if: (matrix.config.os == 'android')
-      run: |
-        cd $ANDROID_SDK_ROOT
-        echo "Checking out KDAB's OpenSSL into $ANDROID_SDK_ROOT"
-        sudo git clone https://github.com/KDAB/android_openssl.git
 
     - name: Build for Android
       if: (matrix.config.os == 'android')
       run: |
+        QT_HOST_PATH="$(readlink -f $Qt6_DIR/../gcc_64)"
         echo "Using NDK: $ANDROID_NDK_ROOT"
-        echo "QT_HOST_PATH: $(readlink -f $Qt6_DIR/../gcc_64)"
-        # fix build-tools 33 (dx missing)
-        if [ -e $ANDROID_SDK_ROOT/build-tools/33.0.1 ]; then
-          sudo cp -a $ANDROID_SDK_ROOT/build-tools/33.0.1/lib/d8.jar $ANDROID_SDK_ROOT/build-tools/33.0.1/lib/dx.jar
-          sudo cp -a $ANDROID_SDK_ROOT/build-tools/33.0.1/d8 $ANDROID_SDK_ROOT/build-tools/33.0.1/dx
-        fi
-        ${Qt6_DIR}/bin/qmake -spec android-clang CONFIG+=release CONFIG+=qtquickcompiler ${{ matrix.config.qmake_extra_config }}
-        make
-        make package
+        echo "QT_HOST_PATH: $QT_HOST_PATH"
+        ${Qt6_DIR}/bin/qt-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+                                -DQT_HOST_PATH="$QT_HOST_PATH" \
+                                -DANDROID_SDK_ROOT="$ANDROID_SDK_ROOT" \
+                                -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT"
+        cmake --build build --target final-apk
       shell: bash
 
     - name: Upload Android APK on Linux
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v7
       if: (matrix.config.os == 'android')
       with:
         name: ${{ matrix.config.artifact }}
-        path: "*.apk"
+        path: "build/*.apk"
 
     # Build for macOS
     #################################################
@@ -224,17 +215,18 @@ jobs:
     - name: Build for macOS
       if: (matrix.config.os == 'macos')
       run: |
-        ${Qt6_DIR}/bin/qmake CONFIG+=release ${{ matrix.config.qmake_extra_config }}
-        make
-        make installer
+        ${Qt6_DIR}/bin/qt-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+                                -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+        cmake --build build --parallel
+        cmake --build build --target dmg
       shell: bash
 
     - name: Upload DMG for macOS
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v7
       if: (matrix.config.os == 'macos')
       with:
         name: ${{ matrix.config.artifact }}
-        path: "*.dmg"
+        path: "build/*.dmg"
 
   # RELEASE
   #################################################
@@ -242,12 +234,12 @@ jobs:
   release:
     needs: [ build ]
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
 
     - name: Download Artifacts to Release
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         path: 'artifacts'
 

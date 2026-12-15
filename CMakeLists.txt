@@ -223,7 +223,7 @@ endif()
 
 add_custom_target("Other-Files" SOURCES
     .gitignore
-    .github/workflows/build_qmake.yml
+    .github/workflows/build.yml
     CHANGELOG.md
     LICENSE.GPL
     README.md
@@ -351,6 +351,20 @@ elseif (LINUX)
     install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
     install(FILES unix/org.griebl.HAiQ.desktop DESTINATION share/applications)
     install(FILES icons/haiq.png DESTINATION share/icons/hicolor/256x256/apps RENAME org.griebl.HAiQ.png)
+
+    # Debian package via: cpack --config BundleConfig.cmake
+    set(CPACK_GENERATOR DEB)
+    set(CPACK_PACKAGE_NAME "haiq")
+    set(CPACK_PACKAGE_CONTACT "Robert Griebl <robert@griebl.org>")
+    set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
+    set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+    set(CPACK_DEBIAN_PACKAGE_SECTION "misc")
+    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS
+        "qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, \
+qml6-module-qtquick-shapes, qml6-module-qtquick-dialogs, qml6-module-qtquick-virtualkeyboard, \
+qml6-module-qtqml-xmllistmodel, qml6-module-qt-labs-settings, \
+qml6-module-qt5compat-graphicaleffects, qml6-module-qtmultimedia")
 
 #    string(TIMESTAMP APPSTREAM_RELEASE_DATE "%Y-%m-%d")
 #    configure_file(unix/org.griebl.HAiQ.metainfo.xml.in unix/org.griebl.HAiQ.metainfo.xml @ONLY)
