@@ -26,6 +26,12 @@ if (WIN32)
 else()
     target_sources(${PROJECT_NAME} PUBLIC qtsingleapplication/qtlockedfile_unix.cpp)
 endif()
+if (ANDROID)
+    target_sources(${PROJECT_NAME} PUBLIC
+        openurlclient.h
+        openurlclient.cpp
+    )
+endif()
 
 qt_add_library(haiq_module STATIC
     screenbrightness/screenbrightness.h

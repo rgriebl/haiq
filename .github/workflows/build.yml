@@ -139,8 +139,8 @@ jobs:
     - name: Build for Windows
       if: (matrix.config.os == 'windows')
       run: |
-        for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VSINSTALLDIR=%%i"
-        call "%VSINSTALLDIR%\VC\Auxiliary\Build\vcvars64.bat"
+        for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VS_PATH=%%i"
+        call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat"
         where iscc.exe >NUL 2>&1 || choco install -y --no-progress innosetup
         set "PATH=%PATH%;%ProgramFiles(x86)%\Inno Setup 6"
         call "%Qt6_DIR%\bin\qt-cmake.bat" -S . -B build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release || exit /b 1
@@ -195,6 +195,10 @@ jobs:
         QT_HOST_PATH="$(readlink -f $Qt6_DIR/../gcc_64)"
         echo "Using NDK: $ANDROID_NDK_ROOT"
         echo "QT_HOST_PATH: $QT_HOST_PATH"
+        sudo DEBIAN_FRONTEND=noninteractive apt -y update
+        sudo DEBIAN_FRONTEND=noninteractive apt -y install cmake ninja-build
+        # the all_os Android archives ship qt-cmake without the executable bit
+        chmod +x ${Qt6_DIR}/bin/qt-cmake
         ${Qt6_DIR}/bin/qt-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
                                 -DQT_HOST_PATH="$QT_HOST_PATH" \
                                 -DANDROID_SDK_ROOT="$ANDROID_SDK_ROOT" \
@@ -215,9 +219,8 @@ jobs:
     - name: Build for macOS
       if: (matrix.config.os == 'macos')
       run: |
-        ${Qt6_DIR}/bin/qt-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+        ${Qt6_DIR}/bin/qt-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
                                 -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
-        cmake --build build --parallel
         cmake --build build --target dmg
       shell: bash
 

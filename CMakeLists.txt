@@ -185,6 +185,7 @@ if (ANDROID)
     endif()
     set_target_properties(${PROJECT_NAME} PROPERTIES
         QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/android"
+        QT_ANDROID_PACKAGE_NAME "org.griebl.haiq"
         QT_ANDROID_VERSION_CODE ${VERSION_CODE}
         QT_ANDROID_VERSION_NAME ${VERSION}
     )

@@ -377,7 +377,7 @@ int main(int argc, char *argv[])
 #if defined(Q_OS_ANDROID)
         QObject::connect(OpenUrlClient::instance(), &OpenUrlClient::commandReceived,
                          &app, [](const QString &command, const QStringList &parameters) {
-            if (command == "alarm" && !parameters.isEmpty()) {
+            if ((command == u"alarm") && !parameters.isEmpty()) {
                 SqueezeBoxServer::instance()->setThisPlayerAlarmState(parameters.at(0));
             }
         });

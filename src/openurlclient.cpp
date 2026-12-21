@@ -32,7 +32,7 @@ Java_org_griebl_haiq_OpenUrlClient_setUrl(JNIEnv *env, jobject /*obj*/, jstring 
     QUrl url = QString::fromUtf8(urlStr);
 
     QString command = url.host();
-    QStringList parameters = url.path().split("/").mid(1);
+    QStringList parameters = url.path().split(u'/').mid(1);
 
     qWarning() << "STARTED BY COMMAND:" << command << ", PARAMETERS:" << parameters;
     emit OpenUrlClient::instance()->commandReceived(command, parameters);
