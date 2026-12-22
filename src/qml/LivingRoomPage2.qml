@@ -177,53 +177,6 @@ Control {
             }
         }
         SceneLabel {
-            icon.name: 'oa/audio_sound'
-            text: "Radio"
-        }
-        RowLayout {
-            id: radioTina
-            spacing: root.columnSpacing
-            Layout.fillWidth: true
-
-            property string entity: 'media_player.wohnzimmer'
-            property string masterEntity: 'media_player.kueche'
-            property real volume : 0
-            property bool synced : false
-
-            SceneButton {
-                icon.name: 'mdi/volume-off'
-
-                highlighted: !parent.synced
-                onClicked: {
-                    if (!parent.synced) {
-                        HomeAssistant.callService('squeezebox.sync', parent.masterEntity,
-                                                  { 'other_player': parent.entity })
-                    } else {
-                        HomeAssistant.callService('squeezebox.unsync', parent.entity)
-                    }
-                    parent.synced = !parent.synced
-                }
-            }
-            SceneSlider {
-                Layout.fillWidth: true
-
-                from: 0; to: 100; stepSize: 1
-                sliderType: SceneSlider.VolumeType
-
-                property int volume: 100 * parent.volume
-                onVolumeChanged: if (!pressed) value = volume
-                onMoved: HomeAssistant.callService('media_player.volume_set', parent.entity,
-                                                   { volume_level: value / 100 })
-            }
-
-            Component.onCompleted: {
-                HomeAssistant.subscribe(entity, function(state, attributes) {
-                    volume = attributes.volume_level || 0
-                    synced = attributes.sync_group.length > 0
-                })
-            }
-        }
-        SceneLabel {
             icon.name: 'oa/scene_robo_vac_cleaner'
             text: "Staubsauger"
         }

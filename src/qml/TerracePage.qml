@@ -148,6 +148,7 @@ Control {
         }
         SceneLabel {
             icon.name: 'mdi/grill-outline'
+            icon.scale: 1.5
             text: "Grill"
         }
         RowLayout {
@@ -155,7 +156,7 @@ Control {
             spacing: root.columnSpacing
             Layout.fillWidth: true
 
-            property string entity: 'switch.garten_grill_relay2'
+            property string entity: 'switch.grill_licht'
             property string entityState: ''
 
             SceneButton {
