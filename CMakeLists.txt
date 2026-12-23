@@ -178,11 +178,7 @@ if (APPLE)
 endif()
 
 if (ANDROID)
-    if (BUILD_NUMBER STREQUAL "custom")
-        set(VERSION_CODE "0")
-    else()
-        set(VERSION_CODE "${BUILD_NUMBER}")
-    endif()
+    math(EXPR VERSION_CODE "${VERSION_MAJOR} * 1000000 + ${VERSION_MINOR} * 1000 + ${VERSION_PATCH}")
     set_target_properties(${PROJECT_NAME} PROPERTIES
         QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/android"
         QT_ANDROID_PACKAGE_NAME "org.griebl.haiq"
