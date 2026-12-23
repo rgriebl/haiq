@@ -62,7 +62,7 @@ jobs:
           artifact: "Android-ARM"
           runs-on: ubuntu-24.04
           os: android
-          android_ndk: '27.3.13750724'
+          android_ndk: '30.0.16248370' # must match the NDK Qt was built with
           qt_host: 'linux'
           qt_host_arch: 'linux_gcc_64'
           qt_target_host: 'all_os'
