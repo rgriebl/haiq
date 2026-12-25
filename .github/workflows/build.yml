@@ -48,6 +48,7 @@ jobs:
           runs-on: [self-hosted, linux, ARM64, RPI]
           os: linux
           qt_packages: 'qt6-webengine-dev qt6-multimedia-dev qml6-module-qtqml-workerscript qml6-module-qtwebengine qml6-module-qtmultimedia'
+          cmake_args: '-DFORCE_MOBILE=ON' # Universal style instead of Fusion
 
         - name: "macOS 64bit"
           artifact: "macOS"
@@ -161,7 +162,7 @@ jobs:
     - name: Build for Linux (native)
       if: (matrix.config.os == 'linux') && !matrix.config.debian_container && !matrix.config.appimage
       run: |
-        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ${{ matrix.config.cmake_args }}
         cmake --build build
         cd build && cpack --config BundleConfig.cmake
       shell: bash
@@ -169,7 +170,7 @@ jobs:
     - name: Build for Linux (container)
       if: (matrix.config.os == 'linux') && matrix.config.debian_container && !matrix.config.appimage
       run: |
-        sudo docker exec -w /build -e BUILD_NUMBER "debian-build" cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        sudo docker exec -w /build -e BUILD_NUMBER "debian-build" cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ${{ matrix.config.cmake_args }}
         sudo docker exec -w /build "debian-build" cmake --build build
         sudo docker exec -w /build/build "debian-build" cpack --config BundleConfig.cmake
       shell: bash
