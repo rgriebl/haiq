@@ -19,6 +19,9 @@ TabletView {
 
     property int backToHomeScreen: 5 // min
 
+    // the system screen saver would put haiq into the background and cut the HA connection
+    clockScreenSaverTimeout: (Qt.platform.os === "android") ? 5 * 60 : 0
+
     GridLayout {
         anchors.fill: parent
 

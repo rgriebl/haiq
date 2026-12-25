@@ -449,10 +449,12 @@ void ScreenBrightness::setScreenSaverState(ScreenBrightness::ScreenSaverState ne
         //qDebug() << "Screensaver state change from" << m_screenSaverState << "to" << newState
         //           << "(brightness:" << newBrightness << ")";
 
-        if (m_screenSaverState == IsBlanked || newState == IsBlanked)
-            emit blankChanged();
+        const bool blankedChanged = ((m_screenSaverState == IsBlanked) || (newState == IsBlanked));
 
         m_screenSaverState = newState;
+
+        if (blankedChanged)
+            emit blankChanged();
     }
     setBrightness(newBrightness);
 }

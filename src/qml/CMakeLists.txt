@@ -30,6 +30,7 @@ qt_add_qml_module(ui_module
         BlindsControl.qml
         BrowserPage.qml
         CalendarEvents.qml
+        ClockScreenSaver.qml
         ColorSettings.qml
         CurveLine.qml
         DarkOverlay.qml

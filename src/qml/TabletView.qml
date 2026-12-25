@@ -19,7 +19,22 @@ ApplicationWindow {
     palette.text: Universal.foreground
     palette.window: Universal.background
 
+    // show a clock instead of the app after this many seconds without input (0: disabled)
+    property int clockScreenSaverTimeout: 0
+
+    Loader {
+        anchors.fill: parent
+        z: 4000
+        active: (root.clockScreenSaverTimeout > 0) && ScreenBrightness.blank
+        sourceComponent: ClockScreenSaver { }
+    }
+
     Component.onCompleted: {
+        if (root.clockScreenSaverTimeout > 0) {
+            ScreenBrightness.screenSaverActive = true
+            ScreenBrightness.blankTimeout = root.clockScreenSaverTimeout
+        }
+
         switch (Qt.platform.pluginName) {
         case "windows":
         case "xcb":
