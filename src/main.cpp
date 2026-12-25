@@ -134,6 +134,12 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
 #else
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::RoundPreferFloor);
+#  if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    // Plasma Mobile sets this to KDE, which somehow breaks loading QtQuick.Controls:
+    // module "QtQuick.Controls.IndirectBasic" is not installed
+    // Unsetting is not enough: Qt then picks the KDE theme based on the desktop.
+    qputenv("QT_QPA_PLATFORMTHEME", "generic");
+#  endif
     QGuiApplication app(argc, argv);
 #endif
     QQuickWindow *window = nullptr;
