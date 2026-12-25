@@ -8,21 +8,6 @@
 #include "screenbrightness/screenbrightness.h"
 #include "squeezebox/squeezeboxserver.h"
 #include "calendar/calendar.h"
-#include "xbrowsersync/xbrowsersync.h"
-
-class ForeignXBrowserSync
-{
-    Q_GADGET
-    QML_FOREIGN(XBrowserSync)
-    QML_NAMED_ELEMENT(XBrowserSync)
-    QML_SINGLETON
-public:
-    static XBrowserSync *create(QQmlEngine *, QJSEngine *)
-    {
-        QQmlEngine::setObjectOwnership(XBrowserSync::instance(), QQmlEngine::CppOwnership);
-        return XBrowserSync::instance();
-    }
-};
 
 class ForeignHomeAssistant
 {

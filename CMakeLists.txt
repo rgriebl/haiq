@@ -39,7 +39,7 @@ project(HAiQ
     VERSION ${VERSION}
     DESCRIPTION ${DESCRIPTION}
     HOMEPAGE_URL "https://${GITHUB_URL}"
-    LANGUAGES CXX C
+    LANGUAGES CXX
 )
 find_package(Qt6 CONFIG QUIET COMPONENTS Core REQUIRED)
 include(QtPlatformSupport) # load all the platform names

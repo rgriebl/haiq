@@ -15,5 +15,4 @@ All trademarks recognized.
 ## 3rd-Party Components
 
 This projects contains other open-source 3rd-party components under different licenses:
-* AES/GCM in src/xbrowsersync: Public Domain (see file headers)
 * icons: see `icons/COPYING-ICONS`

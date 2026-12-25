@@ -40,15 +40,6 @@ qt_add_library(haiq_module STATIC
     squeezebox/squeezeboxserver.h
     squeezebox/squeezeboxserver.cpp
 
-    xbrowsersync/xbrowsersync.h
-    xbrowsersync/xbrowsersync.cpp
-    xbrowsersync/lzutf8.h
-    xbrowsersync/lzutf8.cpp
-    xbrowsersync/aes.h
-    xbrowsersync/aes.c
-    xbrowsersync/gcm.h
-    xbrowsersync/gcm.c
-
     calendar/calendar.h
     calendar/calendar.cpp
     calendar/icalendarparser.h

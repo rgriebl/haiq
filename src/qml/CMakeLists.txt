@@ -28,7 +28,6 @@ qt_add_qml_module(ui_module
         BedsideTimePicker.qml
         BedsideView.qml
         BlindsControl.qml
-        BrowserPage.qml
         CalendarEvents.qml
         ClockScreenSaver.qml
         ColorSettings.qml
@@ -76,9 +75,4 @@ qt_add_qml_module(ui_module
         WeatherHourlyDelegate.qml
         WeatherPage.qml
         WeatherTemperatureLabel.qml
-        WebTab.qml
-        WebTabBar.qml
-        WebTabButton.qml
-        WebTabStack.qml
-        WebToolButton.qml
     )

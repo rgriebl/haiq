@@ -37,7 +37,6 @@
 #include "screenbrightness/screenbrightness.h"
 #include "squeezebox/squeezeboxserver.h"
 #include "calendar/calendar.h"
-#include "xbrowsersync/xbrowsersync.h"
 #include "version.h"
 #include "configuration.h"
 #include "exception.h"
@@ -368,15 +367,6 @@ int main(int argc, char *argv[])
             SqueezeBoxServer::instance()->setPlayerNameFilter(sbPlayerNames);
         if (!sbThisPlayerName.isEmpty())
             SqueezeBoxServer::instance()->setThisPlayerName(sbThisPlayerName);
-
-        /////////////////////////////////
-
-        const auto xbSync= config["xBrowserSync"].toMap();
-        QUrl xbSyncUrl = QUrl::fromUserInput(xbSync[u"url"_qs].toString());
-        auto xbSyncId = xbSync[u"syncId"_qs].toString();
-        auto xbSyncPassword = xbSync[u"password"_qs].toString();
-
-        XBrowserSync::createInstance(xbSyncUrl, xbSyncId, xbSyncPassword);
 
         /////////////////////////////////
 
