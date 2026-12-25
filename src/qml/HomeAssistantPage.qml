@@ -10,7 +10,7 @@ Page {
     WebEngineView {
         id: view
         anchors.fill: parent
-        zoomFactor: 2
+        zoomFactor: 1
         url: "http://ha.home:8123"
 
         profile: WebEngineProfile {
