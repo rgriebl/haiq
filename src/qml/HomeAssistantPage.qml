@@ -11,7 +11,7 @@ Page {
         id: view
         anchors.fill: parent
         zoomFactor: 2
-        url: "http://marvin.home:8123"
+        url: "http://ha.home:8123"
 
         profile: WebEngineProfile {
             storageName: "ha-profile"

@@ -114,9 +114,9 @@ TabletView {
             clip: true
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.leftMargin: 25
-            Layout.topMargin: 0
-            Layout.bottomMargin: 10
+            //Layout.leftMargin: 25
+            //Layout.topMargin: 0
+            //Layout.bottomMargin: 10
 
             KitchenPage {
                 onRequestShowWeather: weatherButton.checked = true
@@ -124,16 +124,15 @@ TabletView {
             WeatherPage { location: "osterseeon" }
             AlarmPage { }
             HomeAssistantPage { }
-            BrowserPage { }
         }
 
         Pane {
             id: mainMenu
             Layout.fillHeight: true
             Layout.preferredWidth: buttonLayout.implicitWidth * 1.03
-            Layout.rightMargin: 25
-            Layout.topMargin: 0
-            Layout.bottomMargin: 10
+            //Layout.rightMargin: 25
+            //Layout.topMargin: 0
+            //Layout.bottomMargin: 10
 
             background: Rectangle {
                 gradient: Gradient {
@@ -183,14 +182,6 @@ TabletView {
                     id: haButton
                     Layout.margins: buttonLayout.rowSpacing
                     icon.name: 'mdi/home-assistant'
-                    scale: 2
-                    checkable: true
-                    ButtonGroup.group: mainButtons
-                }
-                SceneButton {
-                    id: browserButton
-                    Layout.margins: buttonLayout.rowSpacing
-                    icon.name: 'mdi/firefox'
                     scale: 2
                     checkable: true
                     ButtonGroup.group: mainButtons
